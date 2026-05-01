@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { authServices, urlServices } from "../api";
+import { authServices } from "../api";
 import { Link, useNavigate } from "react-router";
 import InputField from "../components/common/InputField";
 import Button from "../components/common/Button";
@@ -27,27 +27,29 @@ const Dashboard = () => {
   };
 
   const fetchUrls = async () => {
-    try {
-      const res = await urlServices.getAll();
-      setUrls(res.data || []);
-    } catch (error) {
-      console.error(error);
-    }
+    // Mock local data until server API is ready
+    const localData = [
+      { shortId: "ex123", redirectUrl: "https://example.com", visitHistory: [1, 2, 3] }
+    ];
+    setUrls(localData);
   };
 
   const handleShorten = async (e) => {
     e.preventDefault();
     if (!newUrl) return;
     setIsLoading(true);
-    try {
-      await urlServices.createShort(newUrl);
+    
+    // Simulate API delay
+    setTimeout(() => {
+      const newShortLink = {
+        shortId: Math.random().toString(36).substring(2, 7),
+        redirectUrl: newUrl,
+        visitHistory: []
+      };
+      setUrls([newShortLink, ...urls]);
       setNewUrl("");
-      fetchUrls(); // Refresh list
-    } catch (error) {
-      console.error(error);
-    } finally {
       setIsLoading(false);
-    }
+    }, 500);
   };
 
   return (

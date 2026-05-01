@@ -2,7 +2,7 @@ import axios from 'axios';
 import { getCookie } from '../components/common/Services';
 
 const api = axios.create({
-    baseURL : import.meta.env.VITE_API_BASE_URL || 'https://url-shortner-1-kx0s.onrender.com',
+    baseURL : import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
     withCredentials: true,
     headers : {
         "content-Type" : "application/json",
@@ -11,7 +11,7 @@ const api = axios.create({
 
 api.interceptors.request.use(
     (config) => {
-        const token = getCookie('acc_token')
+        const token = getCookie('X_AS-TOKEN')
         if(token){
             config.headers.Authorization = `${token}`
         }
@@ -24,7 +24,7 @@ api.interceptors.request.use(
 
 export const authServices = {
     login : async (loginData)=>{
-       const res = await api.post('/auth/login',loginData)
+       const res = await api.post('/auth/signin',loginData)
        return res.data
     },
     signup : async (SignupData)=>{
@@ -32,18 +32,8 @@ export const authServices = {
        return res.data
     },
     getProfile : async ()=>{
-        const res = await api.get('/auth/getProfile')
+        const res = await api.get('/auth/profile')
         return res.data
     }
 }
 
-export const urlServices = {
-    createShort : async (urlLong)=>{
-        const res = await api.post('/url/create',{urlLong})
-        return res.data
-    },
-    getAll : async()=>{
-       const res =  await api.get('/url/geturls')
-       return res.data
-    }
-}

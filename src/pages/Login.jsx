@@ -1,10 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useForm } from "react-hook-form";
 import { toast, Slide } from "react-toastify";
 import { FaEye, FaEyeSlash, FaGoogle, FaGithub, FaFacebookF } from "react-icons/fa";
 import { authServices } from "../api";
-import { setCookie } from "../components/common/Services";
 import InputField from "../components/common/InputField";
 import Button from "../components/common/Button";
 
@@ -13,20 +11,32 @@ const Login = () => {
   const [showPass, setShowPass] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
+  const [formData, setFormData] = useState({ email: "", password: "" });
+  const [errors, setErrors] = useState({});
 
-  const handleLogin = async (data) => {
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (errors[e.target.name]) {
+      setErrors({ ...errors, [e.target.name]: null });
+    }
+  };
+
+  const validate = () => {
+    let tempErrors = {};
+    if (!formData.email) tempErrors.email = "Email is required.";
+    if (!formData.password) tempErrors.password = "Password is required.";
+    setErrors(tempErrors);
+    return Object.keys(tempErrors).length === 0;
+  };
+
+  const handleLogin = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    
     setIsLoading(true);
     try {
-      // Assuming authServices.login returns the token or sets it, depending on implementation
-      const res = await authServices.login(data);
-      if(res.token) {
-         setCookie('acc_token', res.token);
-      }
+      const res = await authServices.login(formData);
+      // Backend automatically sets the X_AS-TOKEN cookie so we just show success
       
       toast.success(res.message || "Login successful!", {
         position: "top-center",
@@ -67,21 +77,25 @@ const Login = () => {
           <p className="text-sm text-slate-500 mt-2">Please enter your details to sign in</p>
         </div>
 
-        <form onSubmit={handleSubmit(handleLogin)} className="flex flex-col gap-5">
+        <form onSubmit={handleLogin} className="flex flex-col gap-5">
           <InputField
             label="Email Address"
             type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
             placeholder="you@example.com"
-            register={register("email", { required: "Email is required." })}
-            error={errors.email?.message}
+            error={errors.email}
           />
 
           <InputField
             label="Password"
             type={showPass ? "text" : "password"}
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
             placeholder="••••••••"
-            register={register("password", { required: "Password is required." })}
-            error={errors.password?.message}
+            error={errors.password}
             rightIcon={showPass ? <FaEyeSlash /> : <FaEye />}
             onRightIconClick={() => setShowPass(!showPass)}
           />

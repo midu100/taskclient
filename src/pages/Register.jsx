@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { useForm } from "react-hook-form";
 import { toast, Slide } from "react-toastify";
 import { FaEye, FaEyeSlash, FaGoogle, FaGithub, FaFacebookF } from "react-icons/fa";
 import { authServices } from "../api";
@@ -12,16 +11,33 @@ const Register = () => {
   const [showPass, setShowPass] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm();
+  const [formData, setFormData] = useState({ fullName: "", email: "", password: "" });
+  const [errors, setErrors] = useState({});
 
-  const handleRegister = async (data) => {
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+    if (errors[e.target.name]) {
+      setErrors({ ...errors, [e.target.name]: null });
+    }
+  };
+
+  const validate = () => {
+    let tempErrors = {};
+    if (!formData.fullName) tempErrors.fullName = "Name is required.";
+    if (!formData.email) tempErrors.email = "Email is required.";
+    if (!formData.password) tempErrors.password = "Password is required.";
+    setErrors(tempErrors);
+    return Object.keys(tempErrors).length === 0;
+  };
+
+  const handleRegister = async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    
     setIsLoading(true);
     try {
-      const res = await authServices.signup(data);
+      const res = await authServices.signup(formData);
+      console.log(res)
       toast.success(res.message || "Registration successful!", {
         position: "top-center",
         autoClose: 2000,
@@ -60,29 +76,35 @@ const Register = () => {
           <p className="text-sm text-slate-500 mt-2">Join us and start shortening your links</p>
         </div>
 
-        <form onSubmit={handleSubmit(handleRegister)} className="flex flex-col gap-4">
+        <form onSubmit={handleRegister} className="flex flex-col gap-4">
           <InputField
             label="Full Name"
             type="text"
+            name="fullName"
+            value={formData.fullName}
+            onChange={handleChange}
             placeholder="John Doe"
-            register={register("name", { required: "Name is required." })}
-            error={errors.name?.message}
+            error={errors.fullName}
           />
 
           <InputField
             label="Email Address"
             type="email"
+            name="email"
+            value={formData.email}
+            onChange={handleChange}
             placeholder="you@example.com"
-            register={register("email", { required: "Email is required." })}
-            error={errors.email?.message}
+            error={errors.email}
           />
 
           <InputField
             label="Password"
             type={showPass ? "text" : "password"}
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
             placeholder="••••••••"
-            register={register("password", { required: "Password is required." })}
-            error={errors.password?.message}
+            error={errors.password}
             rightIcon={showPass ? <FaEyeSlash /> : <FaEye />}
             onRightIconClick={() => setShowPass(!showPass)}
           />

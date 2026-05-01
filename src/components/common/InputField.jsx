@@ -8,6 +8,7 @@ const InputField = ({
   onRightIconClick,
   value,
   onChange,
+  name,
   required,
   className = ""
 }) => {
@@ -17,6 +18,7 @@ const InputField = ({
       <div className="relative w-full">
         <input
           type={type}
+          name={name}
           placeholder={placeholder}
           value={value}
           onChange={onChange}
